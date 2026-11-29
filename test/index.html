@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pdfjs-opera-addons test</title>
+<script type="module">
+// Opened by test/run.mjs: draws the test page with one pdf.js folder,
+// measures it and posts the numbers back.
+import { JsonCMapReaderFactory, JsonStandardFontDataFactory } from './json-readers.js';
+
+const query = new URLSearchParams(location.search);
+const base = query.get('pdfjs');
+const report = (result) => fetch('/result', { method: 'POST', body: JSON.stringify(result) });
+
+// Share of dark pixels in a box given in PDF points, origin bottom left.
+function dark(ctx, scale, x0, y0, x1, y1) {
+  const { data } = ctx.getImageData(Math.round(x0 * scale), Math.round((792 - y1) * scale),
+    Math.round((x1 - x0) * scale), Math.round((y1 - y0) * scale));
+  let n = 0;
+  for (let i = 0; i < data.length; i += 4) if ((data[i] + data[i + 1] + data[i + 2]) / 3 < 128) n++;
+  return n / (data.length / 4);
+}
+
+try {
+  const pdfjs = await import(base + query.get('main'));
+  pdfjs.GlobalWorkerOptions.workerSrc = base + query.get('worker');
+  const data = new Uint8Array(await (await fetch('fonts.pdf')).arrayBuffer());
+  const readers = query.get('readers') === '1'
+    ? { CMapReaderFactory: JsonCMapReaderFactory, StandardFontDataFactory: JsonStandardFontDataFactory }
+    : {};
+  const doc = await pdfjs.getDocument({
+    data,
+    cMapUrl: base + 'cmaps/',
+    cMapPacked: true,
+    standardFontDataUrl: base + 'standard_fonts/',
+    isEvalSupported: false,
+    ...readers,
+  }).promise;
+  const page = await doc.getPage(1);
+  const scale = 2;
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement('canvas');
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  await report({
+    squares: dark(ctx, scale, 60, 672, 200, 700),
+    japanese: dark(ctx, scale, 55, 378, 400, 425),
+  });
+} catch (err) {
+  await report({ error: String((err && err.message) || err) });
+}
+</script>
