@@ -78,6 +78,7 @@ The repacked folder with the readers draws the page exactly as the original does
 
 ## Notes
 
+- The FullPage Capture package, with pdf.js repacked this way, passed the addons.opera.com upload in November 2026. The store's review is a separate step.
 - Tested with pdf.js 4.10.38. Newer releases may ship other file types. `repack.mjs` lists every file it leaves unconverted.
 - base64 makes the data files about a third larger. The whole folder grows by about a sixth.
 - The CMap reader also returns `compressionType`, the name older pdf.js releases used for the same flag.
@@ -89,7 +90,7 @@ The repacked folder with the readers draws the page exactly as the original does
 
 - [Chrome Web Store](https://chromewebstore.google.com/detail/fullpage-capture-full-pag/ggacghlcchiiejclfdajbpkbjfgjhfol)
 - [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/pgneccikmjafkbghomcjephkalaghfcj)
-- [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/fullpage-capture@fullpagecapture.net/)
+- [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/fullpagecapture-net/)
 - Opera add-ons: coming soon
 
 ## License
